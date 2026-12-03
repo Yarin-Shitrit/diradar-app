@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiraDar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #fff); --fg: var(--tg-theme-text-color, #111);
+    --muted: var(--tg-theme-hint-color, #888); --link: var(--tg-theme-link-color, #2481cc);
+    --btn: var(--tg-theme-button-color, #2481cc); --btn-fg: var(--tg-theme-button-text-color, #fff);
+    --card: var(--tg-theme-secondary-bg-color, #f2f2f5);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--card); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .up { color: #c0392b; } .down { color: #1e8449; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
+  .tile { background: var(--card); border-radius: 10px; padding: 8px; text-align: center; }
+  .tile b { display: block; font-size: 17px; }
+  nav { position: sticky; top: 0; z-index: 1000; display: flex; gap: 6px; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--card); }
+  nav button, .chip { border: 0; border-radius: 999px; padding: 7px 13px; background: var(--card); color: var(--fg); font: inherit; }
+  nav button.on, .chip.on { background: var(--btn); color: var(--btn-fg); }
+  main { padding: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .card { display: flex; gap: 10px; background: var(--card); border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+  .card img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: #ccc; }
+  .card .body { flex: 1; min-width: 0; }
+  .price { font-weight: 700; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .place { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .actions button, select { border: 0; border-radius: 8px; padding: 5px 9px; background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; }
+  h3 { margin: 14px 0 6px; font-size: 15px; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
+  #map { height: calc(100vh - 60px); }
+  #draw { position: fixed; z-index: 1001; left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: var(--bg); border-radius: 12px; padding: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  #draw select { flex: 1; min-width: 120px; background: var(--card); }
+  #draw button { border: 0; border-radius: 8px; padding: 7px 10px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; }
+  #draw button.go { background: var(--btn); color: var(--btn-fg); }
+  #draw[hidden] { display: none; }
+  #cmp { position: fixed; z-index: 1002; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); border: 0; border-radius: 999px; padding: 10px 18px; background: var(--btn); color: var(--btn-fg); font: inherit; font-weight: 600; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  #cmp[hidden] { display: none; }
+  .actions button.picked { background: var(--btn); color: var(--btn-fg); }
+  .cmp { overflow-x: auto; }
+  .cmp table { min-width: 100%; }
+  .cmp td { vertical-align: top; min-width: 110px; }
+  .cmp img { width: 100%; height: 80px; object-fit: cover; border-radius: 8px; }
+  .best { font-weight: 700; color: #1e8449; }
+  #draw .hint { width: 100%; font-size: 12px; color: var(--muted); }
+  .gone { opacity: .55; }
+  .card { cursor: pointer; }
+  .gallery { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -12px 10px; padding: 0 12px; }
+  .gallery img { height: 220px; max-width: 88vw; object-fit: cover; border-radius: 10px; scroll-snap-align: center; flex: none; }
+  .big { font-size: 22px; font-weight: 700; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .row button, .row a.btn { border: 0; border-radius: 10px; padding: 9px 12px; background: var(--btn); color: var(--btn-fg); font: inherit; text-decoration: none; }
+  .row button.soft { background: var(--card); color: var(--fg); }
+  .desc { white-space: pre-wrap; background: var(--card); border-radius: 10px; padding: 10px; font-size: 14px; }
+  textarea, input[type=datetime-local] { width: 100%; border: 1px solid var(--card); border-radius: 10px; padding: 8px; font: inherit; background: var(--bg); color: var(--fg); }
+  .section { margin-top: 14px; }
+</style>
+</head>
+<body>
+<nav>
+  <button data-tab="saved" class="on">⭐ שמורות</button>
+  <button data-tab="recent">🆕 השבוע</button>
+  <button data-tab="map">🗺 מפה</button>
+  <button data-tab="market">📊 שוק</button>
+</nav>
+<main id="main"></main>
+<div id="map" hidden></div>
+<div id="draw" hidden></div>
+<button id="cmp" hidden></button>
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const initData = tg ? tg.initData : '';
+  // Filled in when the page is published to GitHub Pages; empty when served by the bot itself.
+  const API = 'https://bot-production-c128a093.up.railway.app'.startsWith('%%') ? '' : 'https://bot-production-c128a093.up.railway.app';
+  const STATUS = { saved: '⭐ שמורה', contacted: '📞 בקשר', viewing: '👀 צפייה', applied: '📝 הוגשה', rejected: '✖️ ירדה' };
+  const ORDER = ['saved', 'contacted', 'viewing', 'applied', 'rejected'];
+  let data = { saved: [], recent: [], searches: [] };
+  let tab = 'saved', sort = 'new', photosOnly = false, map = null;
+
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'onclick' || k === 'onchange') n[k] = v; else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid.nodeType ? kid : String(kid));
+    return n;
+  };
+  const shekels = (n) => n == null ? 'מחיר לא צוין' : n.toLocaleString('en-US') + ' ₪';
+  const ago = (iso) => {
+    if (!iso) return '';
+    const h = Math.round((Date.now() - Date.parse(iso)) / 3600000);
+    return h < 1 ? 'עכשיו' : h < 24 ? 'לפני ' + h + ' שע׳' : 'לפני ' + Math.round(h / 24) + ' ימים';
+  };
+  const open = (url) => tg ? tg.openLink(url) : window.open(url, '_blank');
+
+  async function call(method, path, body) {
+    const res = await fetch(API + '/' + path, { method, headers: { 'X-Init-Data': initData, 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' }, body: body ? JSON.stringify(body) : undefined });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }
+  async function load() {
+    try { data = await call('GET', 'api/flats'); render(); }
+    catch (e) { document.getElementById('main').replaceChildren(el('p', { class: 'empty' }, e.message === '401' || e.message === '403' ? 'אפשר לפתוח את האפליקציה רק מתוך הבוט בטלגרם.' : 'משהו השתבש בטעינה. אפשר לנסות שוב בעוד רגע.')); }
+  }
+  async function act(flat, action, status, extra) {
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    try {
+      await call('POST', 'api/flat', Object.assign({ source: flat.source, id: flat.id, action, status }, extra || {}));
+      await load();
+      if (detailOpen && (action === 'note' || action === 'viewing' || action === 'status')) {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        await showDetail(flat);
+      }
+    } catch { if (tg) tg.showAlert('לא הצלחתי לשמור את השינוי.'); }
+  }
+
+  function card(f, mode) {
+    const img = f.photo ? el('img', { src: f.photo, loading: 'lazy', alt: '' }) : el('img', { alt: '' });
+    const facts = [f.rooms != null ? f.rooms + ' חד׳' : null, f.sqm ? f.sqm + ' מ״ר' : null, ago(f.postedAt)].filter(Boolean).join(' · ');
+    const actions = el('div', { class: 'actions' });
+    actions.append(el('button', { onclick: () => open(f.url) }, '🔗 למודעה'));
+    const key = f.source + ':' + f.id;
+    actions.append(el('button', { class: picked.has(key) ? 'picked' : '', onclick: () => togglePick(f) }, '⚖️'));
+    if (mode === 'saved') {
+      const sel = el('select', { onchange: (e) => act(f, 'status', e.target.value) });
+      for (const s of ORDER) { const o = el('option', { value: s }, STATUS[s]); if (s === f.status) o.selected = true; sel.append(o); }
+      actions.append(sel);
+    } else {
+      if (!f.saved) actions.append(el('button', { onclick: () => act(f, 'save') }, '⭐ לשמור'));
+      actions.append(el('button', { onclick: () => act(f, 'hide') }, '🙈 להסתיר'));
+    }
+    actions.onclick = (e) => e.stopPropagation();
+    return el('div', { class: 'card' + (f.removed ? ' gone' : ''), onclick: () => showDetail(f) }, img,
+      el('div', { class: 'body' },
+        el('div', { class: 'price' }, shekels(f.price), f.removed ? ' · ירדה מהלוח' : ''),
+        el('div', { class: 'place' }, f.place + (f.city && !f.place.includes(f.city) ? ', ' + f.city : '')),
+        el('div', { class: 'meta' }, facts),
+        f.viewingScore ? el('div', { class: 'meta' }, '👀 צפייה: ' + '⭐'.repeat(f.viewingScore) + ' ' + f.viewingScore + '/5') : null,
+        f.note ? el('div', { class: 'meta' }, '📝 ' + f.note) : null,
+        actions));
+  }
+
+  // ---- comparing 2-3 flats ----
+  const picked = new Map();
+  function togglePick(f) {
+    const key = f.source + ':' + f.id;
+    if (picked.has(key)) picked.delete(key);
+    else if (picked.size >= 3) { if (tg) tg.showAlert('אפשר להשוות עד 3 דירות.'); return; }
+    else picked.set(key, f);
+    render();
+  }
+  function cmpButton() {
+    const b = document.getElementById('cmp');
+    b.hidden = picked.size < 2 || detailOpen || tab === 'map';
+    b.textContent = '⚖️ להשוות ' + picked.size + ' דירות';
+    b.onclick = showCompare;
+  }
+  const kmBetween = (a, b) => {
+    const r = (d) => d * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  async function showCompare() {
+    let flats;
+    try {
+      flats = await Promise.all([...picked.values()].map((f) => call('GET', 'api/flat?source=' + encodeURIComponent(f.source) + '&id=' + encodeURIComponent(f.id))));
+    } catch { if (tg) tg.showAlert('לא הצלחתי לטעון את הדירות.'); return; }
+    detailOpen = true;
+    cmpButton();
+    document.getElementById('map').hidden = true;
+    document.getElementById('draw').hidden = true;
+    const main = document.getElementById('main');
+    main.hidden = false;
+    if (tg) { tg.BackButton.show(); tg.BackButton.onClick(closeDetail); }
+    const perSqm = (d) => d.price && d.sqm ? Math.round(d.price / d.sqm) : null;
+    const lowest = (fn) => { const v = flats.map(fn).filter((x) => x != null); return v.length > 1 ? Math.min(...v) : null; };
+    const minPrice = lowest((d) => d.price), minSqm = lowest(perSqm);
+    const maxSize = (() => { const v = flats.map((d) => d.sqm).filter(Boolean); return v.length > 1 ? Math.max(...v) : null; })();
+    const cell = (text, best) => el('td', { class: best ? 'best' : '' }, text == null || text === '' ? '-' : String(text));
+    const rows = [
+      ['', (d) => el('td', {}, d.photo ? el('img', { src: d.photo, alt: '' }) : '')],
+      ['מחיר', (d) => cell(d.price == null ? null : d.price.toLocaleString('en-US') + ' ₪', d.price === minPrice)],
+      ['חדרים', (d) => cell(d.rooms)],
+      ['גודל', (d) => cell(d.sqm ? d.sqm + ' מ״ר' : null, d.sqm === maxSize)],
+      ['₪ למ״ר', (d) => cell(perSqm(d), perSqm(d) === minSqm)],
+      ['קומה', (d) => cell(d.floor)],
+      ['איפה', (d) => cell(d.place)],
+      ['קרוב', (d) => cell(d.nearby)],
+      ['פורסם', (d) => cell(ago(d.postedAt))],
+      ['', (d) => el('td', {}, el('button', { class: 'chip', onclick: () => showDetail(d) }, 'לפרטים'))],
+    ];
+    const table = el('table', {}, rows.map(([label, fn]) => el('tr', {}, el('th', {}, label), flats.map(fn))));
+    const placed = flats.filter((d) => d.lat != null && d.lng != null);
+    const distances = [];
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      const km = kmBetween(placed[i], placed[j]);
+      distances.push(placed[i].place + ' ↔ ' + placed[j].place + ': ' + (km < 1 ? Math.round(km * 1000) + ' מ׳' : km.toFixed(1) + ' ק״מ'));
+    }
+    main.replaceChildren(
+      el('button', { class: 'chip', onclick: closeDetail }, '→ חזרה'),
+      el('h3', {}, '⚖️ השוואה'),
+      el('div', { class: 'cmp' }, table),
+      distances.length ? el('p', { class: 'meta' }, '📏 ' + distances.join(' · ')) : null,
+      el('div', { class: 'row' }, el('button', { class: 'soft', onclick: () => { picked.clear(); closeDetail(); } }, 'לנקות את הבחירה')),
+    );
+    window.scrollTo(0, 0);
+  }
+
+  const SOURCES = { yad2: 'יד2', madlan: 'מדלן', onmap: 'OnMap', realta: 'Realta', homeless: 'הומלס', komo: 'קומו', winwin: 'WinWin', telegram: 'טלגרם', facebook: 'פייסבוק' };
+  let detailOpen = false;
+
+  async function showDetail(f) {
+    let d;
+    try { d = await call('GET', 'api/flat?source=' + encodeURIComponent(f.source) + '&id=' + encodeURIComponent(f.id)); }
+    catch { if (tg) tg.showAlert('לא הצלחתי לפתוח את הדירה.'); return; }
+    detailOpen = true;
+    document.getElementById('map').hidden = true;
+    document.getElementById('draw').hidden = true;
+    const main = document.getElementById('main');
+    main.hidden = false;
+    if (tg) { tg.BackButton.show(); tg.BackButton.onClick(closeDetail); }
+    const moved = d.firstPrice != null && d.price != null && d.firstPrice !== d.price
+      ? (d.price < d.firstPrice ? ' ↓ ירד מ-' : ' ↑ עלה מ-') + d.firstPrice.toLocaleString('en-US') : '';
+    const facts = [d.rooms != null ? d.rooms + ' חדרים' : null, d.sqm ? d.sqm + ' מ״ר' : null, d.floor ? (/^-?d/.test(d.floor) ? 'קומה ' + d.floor : d.floor) : null,
+      d.price && d.sqm ? Math.round(d.price / d.sqm) + ' ₪ למ״ר' : null].filter(Boolean).join(' · ');
+    const buttons = el('div', { class: 'row' },
+      el('button', { onclick: () => open(d.url) }, '🔗 למודעה'),
+      d.whatsapp ? el('button', { onclick: () => open(d.whatsapp) }, '💬 וואטסאפ') : null,
+      d.phone ? el('a', { class: 'btn', href: 'tel:' + d.phone }, '📞 להתקשר') : null,
+      d.saved ? null : el('button', { class: 'soft', onclick: async () => { await act(d, 'save'); showDetail(d); } }, '⭐ לשמור'),
+      el('button', { class: 'soft', onclick: async () => { await act(d, 'hide'); closeDetail(); } }, '🙈 להסתיר'));
+    const parts = [
+      el('button', { class: 'chip', onclick: closeDetail }, '→ חזרה'),
+      d.photos.length ? el('div', { class: 'gallery' }, d.photos.map((p) => el('img', { src: p, loading: 'lazy', alt: '' }))) : null,
+      el('div', { class: 'big' }, d.price == null ? 'מחיר לא צוין' : d.price.toLocaleString('en-US') + ' ₪', el('span', { class: 'meta' }, moved)),
+      el('div', {}, d.place + (d.city && !d.place.includes(d.city) ? ', ' + d.city : '')),
+      el('div', { class: 'meta' }, facts),
+      el('div', { class: 'meta' }, (d.removed ? '❌ ירדה מהלוח · ' : '') + 'נראתה לראשונה ' + ago(d.firstSeen.replace(' ', 'T') + 'Z')),
+      d.nearby ? el('div', { class: 'meta' }, '🚶 ' + d.nearby) : null,
+      d.viewingScore ? el('div', { class: 'meta' }, '👀 צפייה: ' + '⭐'.repeat(d.viewingScore) + ' ' + d.viewingScore + '/5') : null,
+      d.amenities.length ? el('div', { class: 'meta' }, '✅ ' + d.amenities.join(' · ')) : null,
+      d.alsoOn.length ? el('div', { class: 'meta' }, 'גם ב: ', d.alsoOn.map((a, i) => [i ? ' · ' : '', el('a', { href: '#', onclick: (e) => { e.preventDefault(); open(a.url); } }, SOURCES[a.source] || a.source)])) : null,
+      buttons,
+    ];
+    if (d.saved) {
+      const sel = el('select', { onchange: (e) => act(d, 'status', e.target.value) });
+      for (const s of ORDER) { const o = el('option', { value: s }, STATUS[s]); if (s === d.status) o.selected = true; sel.append(o); }
+      const note = el('textarea', { rows: 3, maxlength: 500, placeholder: 'הערות: מה לשאול, מה ראינו…' });
+      note.value = d.note || '';
+      const when = el('input', { type: 'datetime-local' });
+      if (d.viewingAt) when.value = new Date(d.viewingAt).toLocaleString('sv-SE', { timeZone: 'Asia/Jerusalem' }).slice(0, 16).replace(' ', 'T');
+      parts.push(
+        el('div', { class: 'section' }, el('b', {}, 'שלב: '), sel),
+        el('div', { class: 'section' }, el('b', {}, '👀 צפייה'), when,
+          el('div', { class: 'row' }, el('button', { class: 'soft', onclick: () => when.value && act(d, 'viewing', undefined, { at: when.value }) }, 'לקבוע (תזכורת 3 שעות לפני)'))),
+        el('div', { class: 'section' }, el('b', {}, '📝 הערות'), note,
+          el('div', { class: 'row' }, el('button', { class: 'soft', onclick: () => act(d, 'note', undefined, { note: note.value }) }, 'לשמור הערה'))));
+    }
+    if (d.description) parts.push(el('div', { class: 'section' }, el('b', {}, 'מהמודעה'), el('div', { class: 'desc' }, d.description)));
+    main.replaceChildren(...parts.filter(Boolean));
+    window.scrollTo(0, 0);
+  }
+
+  function closeDetail() {
+    detailOpen = false;
+    if (tg) { tg.BackButton.offClick(closeDetail); tg.BackButton.hide(); }
+    render();
+  }
+
+  function render() {
+    cmpButton();
+    if (detailOpen) return;
+    const main = document.getElementById('main');
+    const mapEl = document.getElementById('map');
+    mapEl.hidden = tab !== 'map';
+    drawBar();
+    main.hidden = tab === 'map';
+    if (tab === 'saved') {
+      if (!data.saved.length) return main.replaceChildren(el('p', { class: 'empty' }, 'עוד אין דירות שמורות. ⭐ על דירה בלשונית "השבוע" או 👍 על התראה שומרים אותה כאן.'));
+      main.replaceChildren(...ORDER.flatMap((s) => {
+        const group = data.saved.filter((f) => f.status === s);
+        return group.length ? [el('h3', {}, STATUS[s] + ' (' + group.length + ')'), ...group.map((f) => card(f, 'saved'))] : [];
+      }));
+    } else if (tab === 'recent') {
+      let list = data.recent.filter((f) => !photosOnly || f.photo);
+      if (sort === 'cheap') list = [...list].sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
+      const chip = (label, on, onclick) => el('button', { class: 'chip' + (on ? ' on' : ''), onclick }, label);
+      main.replaceChildren(
+        el('div', { class: 'bar' },
+          chip('🕐 הכי חדשות', sort === 'new', () => { sort = 'new'; render(); }),
+          chip('💰 הכי זולות', sort === 'cheap', () => { sort = 'cheap'; render(); }),
+          chip('📸 רק עם תמונות', photosOnly, () => { photosOnly = !photosOnly; render(); })),
+        ...(list.length ? list.map((f) => card(f, 'recent')) : [el('p', { class: 'empty' }, 'אין התראות מהשבוע האחרון.')]));
+    } else if (tab === 'market') {
+      showMarket(main);
+    } else {
+      showMap();
+    }
+  }
+
+  let marketData = null;
+  async function showMarket(main) {
+    if (!marketData) {
+      main.replaceChildren(el('p', { class: 'empty' }, 'מחשב את השוק…'));
+      try { marketData = await call('GET', 'api/market'); } catch { main.replaceChildren(el('p', { class: 'empty' }, 'לא הצלחתי לטעון את נתוני השוק.')); return; }
+      if (tab !== 'market' || detailOpen) return;
+    }
+    if (!marketData.length) return main.replaceChildren(el('p', { class: 'empty' }, 'עוד אין מספיק מודעות כדי לתאר את השוק. זה יתמלא תוך כמה ימים.'));
+    const trend = (pct) => pct == null ? '' : pct === 0 ? 'ללא שינוי' : (pct > 0 ? '↑' : '↓') + Math.abs(pct) + '%';
+    const cls = (pct) => pct == null || pct === 0 ? '' : pct > 0 ? 'up' : 'down';
+    main.replaceChildren(...marketData.flatMap((r) => [
+      el('h3', {}, '🔍 ' + r.name),
+      el('div', { class: 'tiles' },
+        el('div', { class: 'tile' }, el('b', {}, r.median == null ? '-' : r.median.toLocaleString('en-US') + ' ₪'), 'חציון שבועיים'),
+        el('div', { class: 'tile' }, el('b', { class: cls(r.changePct) }, trend(r.changePct) || '-'), 'מול שבועיים קודם'),
+        el('div', { class: 'tile' }, el('b', {}, r.daysToGo == null ? '-' : r.daysToGo + ' ימים'), 'עד שדירה יורדת')),
+      r.bestValue.length ? el('p', { class: 'meta' }, '💡 התקציב מגיע הכי רחוק ב: ' + r.bestValue.join(', ')) : null,
+      r.neighbourhoods.length ? el('table', {},
+        el('tr', {}, el('th', {}, 'שכונה'), el('th', {}, 'חציון'), el('th', {}, '₪ למ״ר'), el('th', {}, 'מגמה')),
+        r.neighbourhoods.map((h) => el('tr', {}, el('td', {}, h.name), el('td', {}, h.median.toLocaleString('en-US')), el('td', {}, h.perSqm ?? '-'), el('td', { class: cls(h.changePct) }, trend(h.changePct))))) : null,
+      el('p', { class: 'meta' }, 'מבוסס על ' + r.sample + ' מודעות מ-60 הימים האחרונים, בגודל של החיפוש.'),
+    ].filter(Boolean)));
+  }
+
+  // ---- drawing a search's area: tap corners, close a shape, save ----
+  let drawSearch = null, drawing = false, shapes = [], current = [], drawLayer = null;
+
+  function drawBar() {
+    const bar = document.getElementById('draw');
+    bar.hidden = tab !== 'map' || !data.searchList || !data.searchList.length;
+    if (bar.hidden) return;
+    if (drawSearch === null) drawSearch = data.searchList[0].id;
+    const sel = el('select', { onchange: (e) => { drawSearch = Number(e.target.value); loadShapes(); } });
+    for (const s of data.searchList) { const o = el('option', { value: s.id }, '🔍 ' + s.name); if (s.id === drawSearch) o.selected = true; sel.append(o); }
+    const kids = [sel];
+    if (!drawing) {
+      kids.push(el('button', { class: 'go', onclick: () => { drawing = true; current = []; drawBar(); } }, shapes.length ? '✏️ לערוך אזור' : '✏️ לצייר אזור'));
+      if (shapes.length) kids.push(el('span', { class: 'hint' }, '🗺 לחיפוש הזה יש ' + (shapes.length === 1 ? 'אזור מצויר אחד' : shapes.length + ' אזורים מצוירים') + '. דירות מחוץ להם לא יישלחו; כשלא ברור אם דירה בפנים, היא תגיע מסומנת "כמעט מתאים".'));
+      else if (searchZone().label) kids.push(el('span', { class: 'hint' }, '🔵 בכחול - האזור שהחיפוש מכסה עכשיו: ' + searchZone().label + '. ציור אזור יחליף אותו.'));
+    } else {
+      kids.push(
+        el('button', { onclick: () => { if (current.length >= 3) { shapes.push(current); current = []; paint(); drawBar(); } } }, '✔ לסגור צורה'),
+        el('button', { onclick: () => { shapes = []; current = []; paint(); drawBar(); } }, '🗑 לנקות'),
+        el('button', { class: 'go', onclick: saveShapes }, '💾 לשמור'),
+        el('span', { class: 'hint' }, 'נוגעים במפה כדי לסמן פינות (לפחות 3), "לסגור צורה", ואפשר עוד צורה. בסוף - לשמור.'));
+    }
+    bar.replaceChildren(...kids);
+  }
+
+  function searchZone() {
+    const s = (data.searchList || []).find((x) => x.id === drawSearch);
+    return { rings: (s && s.zones) || [], label: (s && s.zoneLabel) || '' };
+  }
+
+  function loadShapes() {
+    const s = (data.searchList || []).find((x) => x.id === drawSearch);
+    shapes = s ? s.shapes.map((sh) => sh.slice()) : [];
+    current = [];
+    drawing = false;
+    paint();
+    drawBar();
+    // Show the search's area: what was drawn, or what its words were read as.
+    const outline = shapes.length ? shapes : searchZone().rings;
+    if (map && outline.length) map.fitBounds(L.latLngBounds(outline.flat()), { padding: [20, 20] });
+  }
+
+  function paint() {
+    if (!map) return;
+    if (drawLayer) drawLayer.remove();
+    drawLayer = L.layerGroup().addTo(map);
+    if (!shapes.length) for (const z of searchZone().rings) L.polygon(z, { color: '#1e88e5', weight: 2, dashArray: '6 4', fillOpacity: .08, interactive: false }).addTo(drawLayer);
+    for (const sh of shapes) L.polygon(sh, { color: '#e0662f', weight: 2, fillOpacity: .12 }).addTo(drawLayer);
+    if (current.length) {
+      L.polyline(current, { color: '#e0662f', dashArray: '4 4' }).addTo(drawLayer);
+      for (const pt of current) L.circleMarker(pt, { radius: 4, color: '#e0662f' }).addTo(drawLayer);
+    }
+  }
+
+  async function saveShapes() {
+    if (current.length >= 3) { shapes.push(current); current = []; }
+    try {
+      await call('POST', 'api/shapes', { searchId: drawSearch, shapes });
+      drawing = false;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      await load();
+      loadShapes();
+      if (tg) tg.showAlert(shapes.length ? 'נשמר. מעכשיו יגיעו רק דירות בתוך האזור. כשלא ברור אם דירה בפנים, היא תגיע מסומנת "כמעט מתאים".' : 'האזור נמחק - החיפוש חזר לכל העיר.');
+    } catch { if (tg) tg.showAlert('לא הצלחתי לשמור את האזור.'); }
+  }
+
+  function showMap() {
+    if (!window.L) return;
+    if (!map) {
+      map = L.map('map').setView([32.08, 34.78], 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      map.on('click', (e) => { if (!drawing) return; current.push([e.latlng.lat, e.latlng.lng]); paint(); });
+      loadShapes();
+    }
+    map.eachLayer((layer) => { if (layer instanceof L.CircleMarker) map.removeLayer(layer); });
+    const all = [...data.saved, ...data.recent.filter((r) => !data.saved.some((s) => s.source === r.source && s.id === r.id))];
+    const points = all.filter((f) => f.lat != null && f.lng != null);
+    for (const f of points) {
+      const popup = el('div', {}, el('b', {}, shekels(f.price)), el('br'), f.place, el('br'), el('a', { href: '#', onclick: (e) => { e.preventDefault(); open(f.url); } }, 'למודעה'));
+      L.circleMarker([f.lat, f.lng], { radius: 8, weight: 2, color: f.saved ? '#f5a623' : '#2481cc', fillOpacity: .8 }).bindPopup(popup).addTo(map);
+    }
+    setTimeout(() => {
+      map.invalidateSize();
+      if (points.length) map.fitBounds(points.map((f) => [f.lat, f.lng]), { padding: [30, 30], maxZoom: 15 });
+    }, 50);
+  }
+
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+    tab = b.dataset.tab;
+    if (detailOpen) closeDetail();
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    render();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

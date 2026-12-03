@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://yarin-shitrit.github.io/diradar-app/sitemap.xml

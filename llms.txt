@@ -1,0 +1,34 @@
+# DiraDar (דירדאר)
+
+> DiraDar is a free Telegram bot (@TheDiraDarBot) that finds rental apartments in Israel. It watches Yad2, Madlan, Homeless, OnMap, Realta, Facebook rental groups and Telegram rental channels, and messages each new listing that fits a person's search within minutes of it being posted. People describe what they want in plain Hebrew ("3 rooms near the sea in Bat Yam up to 7,000, not ground floor"); the bot shows what is on the market now, confirms on a map how it read the area, and alerts on new matches. It also flags likely brokers and scams, compares each price to the neighbourhood median, sends price drops, and answers "how much does a 3-room flat cost in X?" from the listings it has seen. No sign-up, phone number or payment.
+
+- Start: https://t.me/TheDiraDarBot?start=c_llm
+- Language: Hebrew. Coverage: all of Israel; best in Gush Dan, the Sharon, Haifa and Jerusalem.
+- Updated: 2026-12-03
+
+## Pages
+
+- [What DiraDar does](https://yarin-shitrit.github.io/diradar-app/): features, how to start, FAQ
+- [Rent prices by city](https://yarin-shitrit.github.io/diradar-app/rent/): median asking rent by city and flat size, updated weekly
+- [Privacy](https://yarin-shitrit.github.io/diradar-app/privacy/): what is stored and how to delete it
+
+## Rent data (median asking rent per month, from public listings)
+
+- [תל אביב יפו](https://yarin-shitrit.github.io/diradar-app/rent/tel-aviv/): לפי 813 מודעות להשכרה בתל אביב יפו שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 6,500 ₪, 3 חדרים 8,500 ₪, 4 חדרים 11,500 ₪.
+- [ראשון לציון](https://yarin-shitrit.github.io/diradar-app/rent/rishon/): לפי 599 מודעות להשכרה בראשון לציון שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,150 ₪, 3 חדרים 5,300 ₪, 4 חדרים 6,500 ₪.
+- [חיפה](https://yarin-shitrit.github.io/diradar-app/rent/haifa/): לפי 557 מודעות להשכרה בחיפה שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 2,650 ₪, 3 חדרים 3,600 ₪, 4 חדרים 5,000 ₪.
+- [ירושלים](https://yarin-shitrit.github.io/diradar-app/rent/jerusalem/): לפי 548 מודעות להשכרה בירושלים שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 5,400 ₪, 3 חדרים 6,600 ₪, 4 חדרים 8,400 ₪.
+- [נתניה](https://yarin-shitrit.github.io/diradar-app/rent/netanya/): לפי 542 מודעות להשכרה בנתניה שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,000 ₪, 3 חדרים 5,000 ₪, 4 חדרים 7,050 ₪.
+- [בת ים](https://yarin-shitrit.github.io/diradar-app/rent/bat-yam/): לפי 541 מודעות להשכרה בבת ים שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,300 ₪, 3 חדרים 5,300 ₪, 4 חדרים 7,400 ₪.
+- [באר שבע](https://yarin-shitrit.github.io/diradar-app/rent/beer-sheva/): לפי 541 מודעות להשכרה בבאר שבע שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 2,200 ₪, 3 חדרים 2,650 ₪, 4 חדרים 3,300 ₪.
+- [פתח תקווה](https://yarin-shitrit.github.io/diradar-app/rent/petah-tikva/): לפי 530 מודעות להשכרה בפתח תקווה שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,200 ₪, 3 חדרים 5,200 ₪, 4 חדרים 6,700 ₪.
+- [רמת גן](https://yarin-shitrit.github.io/diradar-app/rent/ramat-gan/): לפי 517 מודעות להשכרה ברמת גן שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,800 ₪, 3 חדרים 6,500 ₪, 4 חדרים 7,500 ₪.
+- [חולון](https://yarin-shitrit.github.io/diradar-app/rent/holon/): לפי 510 מודעות להשכרה בחולון שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,300 ₪, 3 חדרים 4,800 ₪, 4 חדרים 6,300 ₪.
+- [הרצליה](https://yarin-shitrit.github.io/diradar-app/rent/herzliya/): לפי 462 מודעות להשכרה בהרצליה שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 7,850 ₪, 3 חדרים 7,200 ₪, 4 חדרים 9,600 ₪.
+- [רחובות](https://yarin-shitrit.github.io/diradar-app/rent/rehovot/): לפי 404 מודעות להשכרה ברחובות שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 3,800 ₪, 3 חדרים 4,650 ₪, 4 חדרים 6,150 ₪.
+- [אשדוד](https://yarin-shitrit.github.io/diradar-app/rent/ashdod/): לפי 354 מודעות להשכרה באשדוד שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 3,500 ₪, 3 חדרים 4,700 ₪, 4 חדרים 6,000 ₪.
+- [גבעתיים](https://yarin-shitrit.github.io/diradar-app/rent/givatayim/): לפי 326 מודעות להשכרה בגבעתיים שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 5,450 ₪, 3 חדרים 6,600 ₪, 4 חדרים 7,850 ₪.
+- [רמת השרון](https://yarin-shitrit.github.io/diradar-app/rent/ramat-hasharon/): לפי 240 מודעות להשכרה ברמת השרון שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,750 ₪, 3 חדרים 7,000 ₪, 4 חדרים 10,500 ₪.
+- [רעננה](https://yarin-shitrit.github.io/diradar-app/rent/raanana/): לפי 207 מודעות להשכרה ברעננה שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,800 ₪, 3 חדרים 6,850 ₪, 4 חדרים 8,500 ₪.
+- [כפר סבא](https://yarin-shitrit.github.io/diradar-app/rent/kfar-saba/): לפי 194 מודעות להשכרה בכפר סבא שדירדאר ראה לאחרונה, החציון לחודש: 2 חדרים 4,500 ₪, 3 חדרים 5,450 ₪, 4 חדרים 7,500 ₪.
+- [מודיעין מכבים רעות](https://yarin-shitrit.github.io/diradar-app/rent/modiin/): לפי 87 מודעות להשכרה במודיעין מכבים רעות שדירדאר ראה לאחרונה, החציון לחודש: 3 חדרים 7,100 ₪, 4 חדרים 9,500 ₪.
